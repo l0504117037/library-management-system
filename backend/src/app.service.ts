@@ -32,14 +32,38 @@ export class AppService implements OnModuleInit {
 
       // 2. יצירת ספרים
       console.log('Seeder: Creating 5 books...');
-      const booksData = [
-        { title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '978-0345339683' },
-        { title: '1984', author: 'George Orwell', isbn: '978-0451524935' },
-        { title: 'Dune', author: 'Frank Herbert', isbn: '978-0441013593' },
-        { title: 'Foundation', author: 'Isaac Asimov', isbn: '978-0553803716' },
-        { title: 'Brave New World', author: 'Aldous Huxley', isbn: '978-0060850524' },
+     const booksData = [
+        { 
+          title: 'Night', 
+          author: 'Elie Wiesel', 
+          isbn: '978-0374500016',
+          description: 'A harrowing memoir of survival in Nazi death camps during the Holocaust, written by Nobel laureate Elie Wiesel.'
+        },
+        { 
+          title: 'Man\'s Search for Meaning', 
+          author: 'Viktor E. Frankl', 
+          isbn: '978-0807014271',
+          description: 'A psychiatrist\'s memoir of his experiences in Nazi concentration camps, exploring his psychotherapeutic method of finding meaning in suffering.'
+        },
+        { 
+          title: 'The Diary of a Young Girl', 
+          author: 'Anne Frank', 
+          isbn: '978-0553296983',
+          description: 'The world-renowned diary of a young Jewish girl hiding from the Nazis in Amsterdam during World War II.'
+        },
+        { 
+          title: 'Maus', 
+          author: 'Art Spiegelman', 
+          isbn: '978-0679748403',
+          description: 'A Pulitzer Prize-winning graphic novel in which the author interviews his father about his experiences as a Polish Jew and Holocaust survivor.'
+        },
+        { 
+          title: 'If This Is a Man', 
+          author: 'Primo Levi', 
+          isbn: '978-0349100135',
+          description: 'A powerful and analytical account of the author\'s year of imprisonment in the Auschwitz concentration camp.'
+        },
       ];
-      
       const books = this.booksRepository.create(booksData);
       await this.booksRepository.save(books);
       console.log('Seeder: Books created successfully.');

@@ -1,9 +1,10 @@
+
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable ,UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { UsersService } from '../../users/users.service';
-import { jwtConstants } from '../auth.module';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -11,29 +12,41 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private configService: ConfigService,
     private usersService: UsersService,
   ) {
-     const secret = configService.get<string>('JWT_SECRET');
-     if (!secret) {
-        throw new Error('JWT_SECRET is not defined in the environment variables');
+    // משוך את הסוד מהסביבה
+    const secret = configService.get<string>('JWT_SECRET');
+    if (!secret) {
+      // אם הסוד לא מוגדר — כשל חמור, אז נזרק חריג
+      throw new Error('JWT_SECRET is not defined in the environment variables');
     }
+
+    // קריאה ל־super עם התצורה של passport-jwt
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: secret, // השתמש במשתנה המקומי
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(), // טוקן מגיע ב־Authorization: Bearer <token>
+      ignoreExpiration: false, // לא להתעלם מתוקף; טוקן שפג תוקף נדחה
+      secretOrKey: secret, // הסוד לשם אימות החתימה
     });
   }
 
-  // passport יפענח את הטוקן וישלח את התוכן שלו (payload) לפונקציה הזו
+  /**
+   * Passport יפעיל את הפונקציה הזו אחרי שפיצח והוולידט את הטוקן.
+   * `payload` הוא גוף ה־JWT. בהנחה שבנינו אותו כך ש־sub = userId.
+   *
+   * מטרת הפונקציה: לאמת שהמשתמש קיים (ולמשוך אותו ממסד הנתונים)
+   * ולהחזיר את המידע שיילך לתוך req.user.
+   */
   async validate(payload: any) {
     const user = await this.usersService.findOneById(payload.sub);
 
     if (!user) {
-        throw new UnauthorizedException("User not found.");
+      // אם אין משתמש תואם, דוחים את הגישה
+      throw new UnauthorizedException("User not found.");
     }
 
-    // במקום לנסות להסיר את הסיסמה, פשוט נבנה אובייקט חדש עם מה שאנחנו כן רוצים
+    // מחזירים רק השדות הדרושים (מניעת חשיפת מידע מיותר)
     return {
-        id: user.id,
-        name: user.name,
-        email: user.email,
+      id: user.id,
+      name: user.name,
+      email: user.email,
     };
-  }}
+  }
+}

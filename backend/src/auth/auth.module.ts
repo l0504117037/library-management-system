@@ -9,7 +9,7 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 export const jwtConstants = {
-  secret: 'a94f8c1b7d2e43f9a5c8e0d1b6f4732c9f5a8e3d2b7c4a1e9d3f6b7e2c1a4f9b', 
+  secret: 'a94f8c1b7d2e43f9a5c8e0d1b6f4732c9f5a8e3d2b7c4a1e9d3f6b7e2c1a4f9b',
  
 };
 

@@ -14,6 +14,8 @@ export class Book {
 
   @Column()
   isbn: string;
+  @Column({ nullable: true })
+  description: string;
 
   @Column({ default: true })
   isAvailable: boolean;
